@@ -95,7 +95,7 @@ async def trigger_processing(
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Document is already being processed")
 
     document.status = DocumentStatus.PROCESSING.value
-    await db.flush()
+    await db.commit()
 
     from app.worker.tasks import process_document_background
 

@@ -19,7 +19,7 @@ async def register(data: UserCreate, db: AsyncSession = Depends(get_db)):
     if result.scalar_one_or_none():
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Email already registered")
 
-    user = User(email=data.email, password_hash=hash_password(data.password), name=data.name)
+    user = User(email=data.email, password_hash=await hash_password(data.password), name=data.name)
     db.add(user)
     await db.flush()
     await db.refresh(user)
@@ -31,7 +31,7 @@ async def login(form_data: OAuth2PasswordRequestForm = Depends(), db: AsyncSessi
     # OAuth2 form uses "username" field - we use email as username
     result = await db.execute(select(User).where(User.email == form_data.username))
     user = result.scalar_one_or_none()
-    if not user or not verify_password(form_data.password, user.password_hash):
+    if not user or not await verify_password(form_data.password, user.password_hash):
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid email or password")
 
     token = create_access_token(str(user.id))
